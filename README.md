@@ -2,7 +2,7 @@
 
 An end-to-end Machine Learning application that predicts whether a customer is likely to churn using customer demographics, account information, and service usage data.
 
-**Live API:** https://churn-api-upw2.onrender.com | **Docs:** https://churn-api-upw2.onrender.com/docs
+**Live API: https://churn-api-upw2.onrender.com | Docs: https://churn-api-upw2.onrender.com/docs
 
 > The free Render tier sleeps when idle, so the first request after a pause can take up to a minute.
 
@@ -10,7 +10,8 @@ The project includes:
 
 - Data Analysis & Feature Engineering
 - Machine Learning Model Training
-- FastAPI Backend Deployment (hosted on Render)
+- FastAPI Backend Deployment
+- Docker Containerization
 - Real-time Churn Prediction
 
 ---
@@ -37,6 +38,7 @@ This project helps identify customers who are likely to leave the company, allow
 ### Deployment
 - FastAPI
 - Uvicorn
+- Docker
 - Render
 
 ### Visualization
@@ -44,7 +46,7 @@ This project helps identify customers who are likely to leave the company, allow
 - Seaborn
 
 ### Model Persistence
-- Joblib
+- Pickle
 
 ---
 
@@ -146,6 +148,14 @@ Reason:
 - Strong handling of non-linear relationships
 - Excellent probability estimation
 
+Decision Threshold:
+
+```text
+churn = 1 when churn_probability > 0.4
+```
+
+The threshold is set below the default 0.5 to catch more potential churners (higher recall), since missing a customer who leaves is usually costlier than a false alarm.
+
 ---
 
 # 📈 Model Evaluation
@@ -191,6 +201,8 @@ Test-set Metrics:
  Prediction Result
 ```
 
+The whole service is packaged in a Docker container and deployed on Render.
+
 ---
 
 # 📂 Project Structure
@@ -204,7 +216,9 @@ churn_prediction_api/
 ├── churn_model.pkl        # Trained Model
 ├── preprocessor.pkl       # Saved Preprocessor
 │
-├── render.yaml            # Render deployment config
+├── Dockerfile             # Container image definition
+├── .dockerignore          # Files excluded from the image
+├── render.yaml            # Render deployment config (Docker)
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -214,31 +228,36 @@ churn_prediction_api/
 
 # 🚀 Running the Project
 
-## Step 1: Clone Repository
+## Option 1: Docker (recommended)
 
 ```bash
 git clone https://github.com/Pratham090909/churn_prediction_api.git
 cd churn_prediction_api
+docker build -t churn-api .
+docker run -p 8000:8000 churn-api
 ```
 
-## Step 2: Install Dependencies
+## Option 2: Local Python environment
 
 ```bash
+git clone https://github.com/Pratham090909/churn_prediction_api.git
+cd churn_prediction_api
+
+python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate   # macOS / Linux
+
 pip install -r requirements.txt
-```
-
----
-
-## Step 3: Start FastAPI Server
-
-```bash
 uvicorn app:app --reload
 ```
 
-FastAPI Documentation:
+Requires Python 3.11 or newer.
+
+## Open the API
 
 ```text
-http://127.0.0.1:8000/docs
+http://127.0.0.1:8000/       → health check
+http://127.0.0.1:8000/docs   → Swagger UI
 ```
 
 ---
@@ -270,6 +289,8 @@ curl -X POST "http://127.0.0.1:8000/predict" \
     "TotalCharges": 351.75
   }'
 ```
+
+In Swagger UI (`/docs`), open `POST /predict`, click **Try it out**, and paste the JSON above as the request body.
 
 ---
 
@@ -306,8 +327,8 @@ Customer has an 84.45% probability of churning.
 
 # 🔮 Future Improvements
 
-- Docker Containerization
 - `/predict_batch` endpoint (CSV in, ranked high-risk customers out)
+- Pydantic input validation and proper HTTP error codes
 - PostgreSQL Integration
 - Model Monitoring
 - Automated Retraining Pipeline with MLflow experiment tracking
