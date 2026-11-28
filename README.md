@@ -2,7 +2,7 @@
 
 An end-to-end Machine Learning application that predicts whether a customer is likely to churn using customer demographics, account information, and service usage data.
 
-**Live API: https://churn-api-upw2.onrender.com | Docs: https://churn-api-upw2.onrender.com/docs
+**Live API:** https://churn-api-upw2.onrender.com | Docs: https://churn-api-upw2.onrender.com/docs
 
 > The free Render tier sleeps when idle, so the first request after a pause can take up to a minute.
 
